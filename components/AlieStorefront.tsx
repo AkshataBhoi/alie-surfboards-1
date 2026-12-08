@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { EditorialHero } from "./EditorialHero";
-
+import { FaInstagram, FaPinterestP } from "react-icons/fa";
+import { MdOutlineMail } from "react-icons/md";
 
 type Product = {
   id: number;
@@ -668,12 +669,12 @@ export function AlieStorefront() {
       {page === "Home" && (
         <main>
           <EditorialHero onOrderClick={() => go("Shop")} />
-          <div className="border-b border-[#0b2935]/15 py-5 flex flex-wrap justify-center gap-x-12 gap-y-4 px-5 text-xs tracking-[.1em]">
+          {/* <div className="border-b border-[#0b2935]/15 py-5 flex flex-wrap justify-center gap-x-12 gap-y-4 px-5 text-xs tracking-[.1em]">
             <span>↟ &nbsp; CRAFTED WITH PURPOSE</span>
             <span>≈ &nbsp; OCEAN-INSPIRED DESIGN</span>
             <span>◌ &nbsp; BUILT TO GO FURTHER</span>
             <span className="hidden md:inline">↗ &nbsp; SHIPPED WORLDWIDE</span>
-          </div>
+          </div> */}
 
 
 
@@ -850,7 +851,7 @@ export function AlieStorefront() {
             </div>
           </section>
 
-          <section className="relative h-[460px] flex items-center justify-center text-white text-center">
+          {/* <section className="relative h-[460px] flex items-center justify-center text-white text-center">
             <Photo className="absolute inset-0 w-full h-full object-cover object-bottom" />
             <div className="absolute inset-0 bg-[#062732]/45" />
             <div className="relative">
@@ -867,7 +868,7 @@ export function AlieStorefront() {
                 Stories from the water &nbsp; ↗
               </button>
             </div>
-          </section>
+          </section> */}
         </main>
       )}
 
@@ -1558,116 +1559,144 @@ export function AlieStorefront() {
       )}
 
       {page !== "Checkout" && (
-        <section className="bg-[#e6eff0] px-6 py-16 text-center">
-          <p className="text-xs tracking-[.2em] mb-4">
-            LET THE GOOD TIDES FIND YOU
-          </p>
-          <h2 className="font-serif text-4xl md:text-5xl">
-            Stay close to the ocean.
-          </h2>
-          <p className="text-sm text-[#425c61] my-5">
-            New boards, saltwater stories, and a little inspiration for your
-            next paddle out.
-          </p>
-          <form
-            onSubmit={subscribe}
-            className="max-w-lg mx-auto flex border-b border-[#0b2935] mt-7"
-          >
-            <input
-              name="email"
-              required
-              type="email"
-              aria-label="Newsletter email address"
-              placeholder="Your email address"
-              className="min-h-14 flex-1 min-w-0 bg-transparent outline-none text-sm"
-            />
-            <button
-              className="min-h-14 px-4 flex items-center gap-4 text-sm"
-              aria-label="Subscribe to newsletter"
+
+        <section className="relative min-h-[75vh] md:min-h-[78vh] overflow-hidden isolate flex items-center justify-center px-5 py-24 text-white">
+
+          {/* Background */}
+          <div
+            className="absolute inset-0 -z-20 bg-cover bg-center scale-105"
+            style={{
+              backgroundImage: "url('/images/ocean-cta.jpg')",
+            }}
+          />
+
+          {/* Cinematic overlay */}
+          <div className="absolute inset-0 -z-10 bg-[#A68868]/5 " />
+
+          <div className="w-full max-w-4xl mx-auto text-center">
+
+            <p className="text-[10px] tracking-[0.4em] text-[#071739] mb-9">
+              ALIE SURFBOARDS · EST. FOR THE OPEN WATER
+            </p>
+
+            <h2 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-[0.95] tracking-tight">
+              Stay Close {" "}
+            
+              <span className="italic font-normal text-[#104a55]">
+                To Ocean. 
+              </span>
+            </h2>
+
+            <p className="max-w-md mx-auto text-sm md:text-base leading-7 mt-8 mb-12 text-[#4B6382]">
+              Stories from the sea, new arrivals, and inspiration
+              for wherever the waves take you.
+            </p>
+
+            {/* Translucent form */}
+            <form
+              onSubmit={subscribe}
+              className="max-w-[540px] mx-auto flex flex-col sm:flex-row
+      items-center gap-2 p-2
+      bg-white/[0.10] backdrop-blur-2xl
+      border border-white/25
+      rounded-full shadow-[0_20px_80px_rgba(0,0,0,0.2)]"
             >
-              Join us <Icon name="arrow" />
-            </button>
-          </form>
-          <p className="text-xs text-[#53676b] mt-4">
-            A little ocean in your inbox. No noise. Prototype signup saved
-            locally.
-          </p>
+              <input
+                name="email"
+                required
+                type="email"
+                aria-label="Newsletter email address"
+                placeholder="Your email address"
+                className="w-full flex-1 min-w-0 h-14 px-6
+         text-[#071739] text-sm
+        placeholder:text-[#071739] outline-none rounded-full"
+              />
+
+              <button
+                type="submit"
+                className="w-full sm:w-auto h-14 px-9 rounded-full
+        bg-[#e0ece7] text-[#0b2935]
+        text-xs tracking-wider uppercase font-semibold
+        hover:bg-[#CDD5DB] transition-all duration-300
+        flex items-center justify-center gap-3 border"
+              >
+                Stay connected
+                <Icon name="arrow-right" />
+              </button>
+            </form>
+
+            <p className="text-[10px] tracking-widest uppercase text-[#071739] mt-7 ">
+              A little ocean in your inbox. Nothing more.
+            </p>
+
+          </div>
         </section>
+
       )}
 
-      <footer className="bg-[#0b2935] text-white px-6 md:px-12 lg:px-16 pt-16 pb-6">
+      <footer className="bg-[#0b2935] text-white px-6 md:px-12 py-16 md:py-20">
         <div className="max-w-[1312px] mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-14">
-            <div className="col-span-2 md:col-span-1">
-              <button
-                onClick={() => go("Home")}
-                className="font-serif text-5xl tracking-[.1em]"
-              >
-                ALIE
-              </button>
-              <p className="text-sm text-[#cedbdc] leading-7 mt-4 max-w-xs">
-                Shaped by the ocean.
-                <br />
-                Built for your journey.
-              </p>
-              <p className="text-xs tracking-[.15em] mt-7">
-                GO FURTHER. STAY WILD.
-              </p>
-            </div>
-            {[
-              ["Explore", "Shop all boards", "Our story", "Journal"],
-              ["Here to help", "Contact us", "Shipping & returns", "Your bag"],
-              [
-                "Follow the tide",
-                "Instagram ↗",
-                "Pinterest ↗",
-                "International / USD",
-              ],
-            ].map(([h, ...links]) => (
-              <div key={h}>
-                <h3 className="text-sm mb-5">{h}</h3>
-                {links.map((l, i) => (
-                  <button
-                    key={l}
-                    onClick={() =>
-                      l.includes("↗")
-                        ? window.open(
-                          l.startsWith("Instagram")
-                            ? "https://instagram.com"
-                            : "https://pinterest.com",
-                          "_blank",
-                          "noopener,noreferrer"
-                        )
-                        : l.includes("Shipping") ||
-                          l.includes("International")
-                          ? setMessage(
-                            "Complimentary US shipping. International delivery from $65. Returns accepted within 30 days. All prices USD."
-                          )
-                          : go(
-                            h === "Explore"
-                              ? ["Shop", "About", "Journal"][i]
-                              : i === 2
-                                ? "Cart"
-                                : "Contact"
-                          )
-                    }
-                    className="block text-left text-sm text-[#cedbdc] min-h-11 hover:text-white"
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="border-t border-white/20 pt-6 flex flex-wrap gap-4 justify-between text-xs text-[#cedbdc]">
-            <p>
-              © {year} ALIE Surfboards. All rights reserved.
+
+          {/* Brand signature */}
+          <div className="flex flex-col items-center text-center py-10 md:py-14">
+
+            <button
+              onClick={() => go("Home")}
+              className="font-[family-name:var(--font-libre-baskerville)] text-6xl md:text-8xl tracking-[0.08em] font-normal"
+            >
+              ALIE
+            </button>
+
+            <p className="mt-5 text-[11px] md:text-xs tracking-[0.24em] uppercase text-[#e3c39d]">
+              Shaped by the ocean. Built for your journey.
             </p>
-            <p>Crafted with intention. Inspired by the ocean.</p>
-            <span>United States · USD $</span>
+
+            {/* Social links */}
+            <div className="flex items-center gap-7 mt-10">
+              <a
+                href="https://instagram.com/YOUR_HANDLE"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="text-[#cedbdc] hover:text-[#e3c39d] transition-colors duration-300"
+              >
+                <FaInstagram size={19} />
+              </a>
+
+              <a
+                href="https://pinterest.com/YOUR_HANDLE"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Pinterest"
+                className="text-[#cedbdc] hover:text-[#e3c39d] transition-colors duration-300"
+              >
+                <FaPinterestP size={19} />
+              </a>
+
+              <a
+                href="mailto:YOUR_EMAIL"
+                aria-label="Email"
+                className="text-[#cedbdc] hover:text-[#e3c39d] transition-colors duration-300"
+              >
+                <MdOutlineMail size={21} />
+              </a>
+            </div>
           </div>
+
+          {/* Copyright */}
+          <div className="border-t border-white/15 pt-6 mt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] tracking-[0.12em] text-[#aebfc3]">
+            <p>
+              © {year} ALIE SURFBOARDS. ALL RIGHTS RESERVED.
+            </p>
+
+            <p>
+              MADE FOR THE WATER.
+            </p>
+          </div>
+
         </div>
       </footer>
+
 
       {drawer && (
         <div className="fixed inset-0 z-50">

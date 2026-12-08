@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from 'next/image';
 
 interface EditorialHeroProps {
   onOrderClick?: () => void;
@@ -43,9 +44,8 @@ export function EditorialHero({
     >
       {/* Stage 3: Full-Viewport Surfing Photograph Reveal */}
       <div
-        className={`absolute inset-0 will-change-transform transition-opacity duration-500 ${
-          imageReady ? "opacity-100" : "opacity-0"
-        } ${skipIntro ? "" : "animate-hero-bg"}`}
+        className={`absolute inset-0 will-change-transform transition-opacity duration-500 ${imageReady ? "opacity-100" : "opacity-0"
+          } ${skipIntro ? "" : "animate-hero-bg"}`}
       >
         <img
           src={imageSrc}
@@ -57,38 +57,27 @@ export function EditorialHero({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(circle at 12% 14%, rgba(12, 130, 143, 0.5) 0%, rgba(11,11,12,0) 48%), radial-gradient(circle at 86% 86%, rgba(11,11,12,0.56) 0%, rgba(11,11,12,0) 52%), radial-gradient(circle at 14% 90%, rgba(11,11,12,0.42) 0%, rgba(11,11,12,0) 42%)",
+              "radial-gradient(circle at 12% 14%, rgba(12, 130, 143, 0.5) 0%, rgba(4, 76, 98, 0.33) 48%), radial-gradient(circle at 86% 86%, rgba(11,11,12,0.56) 0%, rgba(11,11,12,0) 52%), radial-gradient(circle at 14% 90%, rgba(11,11,12,0.42) 0%, rgba(11,11,12,0) 42%)",
           }}
         />
       </div>
 
       {/* Quiet Top Navigation */}
       <div
-        className={`absolute top-0 inset-x-0 z-20 px-6 py-6 md:px-[40px] md:py-[28px] flex items-center justify-end md:block ${
-          skipIntro ? "" : "animate-hero-chrome"
-        }`}
+        className={`absolute top-0 inset-x-0 z-20 px-6 py-6 md:px-[40px] md:py-[28px] flex items-center justify-end md:block ${skipIntro ? "" : "animate-hero-chrome"
+          }`}
       >
         <div className="flex items-center justify-end gap-5 md:block">
           {/* Small brand symbol positioned around center/right (~62% from left on desktop) */}
           <div className="md:absolute md:left-[62%] md:top-[28px] md:-translate-x-1/2 flex items-center">
-            <svg
-              viewBox="0 0 32 28"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-[26px] w-auto text-white"
-              aria-label="ALIE Brand Symbol"
-              role="img"
-            >
-              <path
-                d="M16 3L5 25h4.2l6.8-14.2L22.8 25H27L16 3Z"
-                fill="currentColor"
+            {/* <div className="md:absolute md:left-[62%] md:top-[28px] md:-translate-x-1/2 flex items-center">
+              <Image
+                src="/alie-logo.png"
+                alt="ALIE Brand Logo"
+                width={50}
+                height={50}
               />
-              <path
-                d="M9.5 19.5h13"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              />
-            </svg>
+            </div> */}
           </div>
 
           {/* Single prominent ORDER NOW pill button in top-right corner */}
@@ -107,9 +96,8 @@ export function EditorialHero({
       {/* Stage 1 & 2: Oversized ALIE Wordmark (Libre Baskerville, animates upward to upper-left) */}
       <div className="relative z-10 px-6 pt-5 md:px-[40px] md:pt-[20px] pointer-events-none">
         <h1
-          className={`will-change-transform font-[family-name:var(--font-libre-baskerville)] font-normal uppercase text-white text-[18vw] md:text-[13vw] leading-[0.88] tracking-[-0.04em] ${
-            skipIntro ? "" : "animate-hero-wordmark"
-          }`}
+          className={`will-change-transform font-[family-name:var(--font-libre-baskerville)] font-normal uppercase text-white text-[18vw] md:text-[13vw] leading-[0.88] tracking-[-0.04em] ${skipIntro ? "" : "animate-hero-wordmark"
+            }`}
         >
           {letters.map((char, idx) => (
             <span
@@ -129,18 +117,17 @@ export function EditorialHero({
 
       {/* Bottom Asymmetric Editorial Copy */}
       <div
-        className={`absolute inset-x-0 bottom-7 md:bottom-[36px] z-10 px-6 md:px-[40px] ${
-          skipIntro ? "" : "animate-hero-chrome"
-        }`}
+        className={`absolute inset-x-0 bottom-7 md:bottom-[36px] z-10 px-6 md:px-[40px] ${skipIntro ? "" : "animate-hero-chrome"
+          }`}
       >
         <div className="flex flex-col-reverse md:flex-row md:items-end justify-between gap-7">
           {/* Bottom-Left: Short understated editorial line */}
-          <p className="text-[11px] sm:text-[12px] uppercase tracking-[0.16em] leading-[1.45] text-white/85 max-w-[260px]">
+          <p className="text-[12px] sm:text-[13px] uppercase tracking-[0.18em] leading-[1.55] text-white/85 max-w-[260px]">
             BUILT FOR THE OCEAN. MADE FOR THE UNCONVENTIONAL.
           </p>
 
           {/* Bottom-Right: Short, elegant brand description */}
-          <p className="text-[20px] sm:text-[24px] lg:text-[27px] font-normal leading-[1.24] tracking-[-0.02em] text-white max-w-[440px] text-left">
+          <p className="text-[20px] sm:text-[24px] lg:text-[27px] font-normal leading-[1.24] tracking-[-0.05em] text-white max-w-[440px] text-left">
             Born from a deeper connection with the ocean, ALIE creates
             surfboards for those who find their freedom beyond the shoreline.
           </p>

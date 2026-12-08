@@ -2,7 +2,22 @@
 
 @theme inline {
   --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
-  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+
+  --font-serif: var(--font-instrument-serif),
+    "Instrument Serif", Georgia, serif;
+
+  --font-libre: var(--font-libre-baskerville),
+    "Libre Baskerville", Georgia, serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
+
+  --font-serif: var(--font-instrument-serif),
+    "Instrument Serif", Georgia, serif;
+
+  --font-libre: var(--font-libre-baskerville),
+    "Libre Baskerville", Georgia, serif;
   --breakpoint-md: 50rem;
   --color-ocean: #0b2935;
   --color-teal: #104a55;
@@ -14,19 +29,22 @@
   --color-soft-grey: #CDD5DB;
   --color-muted-sand: #A68868;
   --color-warm-sand: #E3C39D;
-  --font-libre: var(--font-libre-baskerville), "Libre Baskerville", Georgia, serif;
+  /* --font-libre: var(--font-libre-baskerville), "Libre Baskerville", Georgia, serif; */
 }
 
 /* Hide scrollbar globally while preserving scrolling */
 html {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Legacy Edge */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* Legacy Edge */
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
+  display: none;
+  /* Chrome, Safari, Edge */
 }
 
 @layer base {
@@ -66,6 +84,7 @@ body::-webkit-scrollbar,
   from {
     transform: translateX(100%);
   }
+
   to {
     transform: translateX(0);
   }
@@ -77,10 +96,12 @@ body::-webkit-scrollbar,
     opacity: 0;
     transform: translateY(22px);
   }
+
   18% {
     opacity: 1;
     transform: translateY(0);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -88,10 +109,12 @@ body::-webkit-scrollbar,
 }
 
 @keyframes hero-wordmark-settle {
+
   0%,
   56% {
     transform: translateY(34vh);
   }
+
   86%,
   100% {
     transform: translateY(0);
@@ -99,11 +122,13 @@ body::-webkit-scrollbar,
 }
 
 @keyframes hero-bg-reveal {
+
   0%,
   56% {
     opacity: 0;
     transform: scale(1.06);
   }
+
   86%,
   100% {
     opacity: 1;
@@ -112,11 +137,13 @@ body::-webkit-scrollbar,
 }
 
 @keyframes hero-chrome-reveal {
+
   0%,
   80% {
     opacity: 0;
     transform: translateY(12px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -141,6 +168,7 @@ body::-webkit-scrollbar,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-hero-letter,
   .animate-hero-wordmark,
   .animate-hero-bg,
