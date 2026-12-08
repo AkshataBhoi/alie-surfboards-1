@@ -1,0 +1,347 @@
+
+.brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #080e0f;
+  color: #f0d5b2;
+  isolation: isolate;
+}
+
+/* Camera scene */
+.brand-intro__camera {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scale(1);
+  transform-origin: 39% 39%;
+  will-change: transform;
+}
+
+.brand-intro--zooming .brand-intro__camera {
+  transform: scale(22);
+  transition: transform 1.4s cubic-bezier(0.72, 0, 0.22, 1);
+}
+
+.brand-intro--fading {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* Atmospheric background */
+.brand-intro__atmosphere {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(147, 113, 77, 0.24),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 20% 75%,
+      rgba(24, 83, 83, 0.35),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 85% 20%,
+      rgba(87, 110, 94, 0.18),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      #101b1b 0%,
+      #080e0f 48%,
+      #111514 100%
+    );
+  animation: atmosphere-drift 12s ease-in-out infinite alternate;
+}
+
+/* Fine film texture */
+.brand-intro__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.13;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.035) 3px
+  );
+}
+
+.brand-intro__content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 34px 5vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Top and bottom text */
+.brand-intro__top,
+.brand-intro__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 4;
+}
+
+.brand-intro__top span,
+.brand-intro__bottom p,
+.brand-intro__scroll span {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  line-height: 1.8;
+  color: rgba(240, 213, 178, 0.65);
+  font-weight: 400;
+}
+
+.brand-intro__bottom p {
+  margin: 0;
+}
+
+/* Ghost typography */
+.brand-intro__ghost {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-libre-baskerville), serif;
+  font-size: 37vw;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  color: rgba(240, 213, 178, 0.035);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Main wordmark */
+.brand-intro__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.brand-intro__eyebrow {
+  margin-bottom: 24px;
+  font-size: 9px;
+  letter-spacing: 0.48em;
+  color: rgba(240, 213, 178, 0.6);
+  animation: intro-caption 1s ease both;
+}
+
+.brand-intro__wordmark {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-libre-baskerville), serif;
+  font-size: clamp(110px, 19vw, 310px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.075em;
+  white-space: nowrap;
+  background: linear-gradient(
+    180deg,
+    #fff0d9 0%,
+    #e7c39b 48%,
+    #ad8865 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 35px rgba(0, 0, 0, 0.25));
+}
+
+.brand-intro__wordmark span {
+  display: inline-block;
+  opacity: 0;
+  animation: letter-reveal 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.brand-intro__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
+  font-size: 10px;
+  letter-spacing: 0.55em;
+  color: #e8d1b5;
+  animation: intro-caption 1s ease 0.5s both;
+}
+
+.brand-intro__subtitle span {
+  width: 35px;
+  height: 1px;
+  background: rgba(232, 209, 181, 0.5);
+}
+
+/* Bottom editorial section */
+.brand-intro__bottom {
+  border-top: 1px solid rgba(240, 213, 178, 0.15);
+  padding-top: 20px;
+}
+
+.brand-intro__scroll {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-intro__scroll div {
+  width: 45px;
+  height: 1px;
+  background: #d9b48d;
+}
+
+.brand-intro__location {
+  text-align: right;
+}
+
+/* --------------------------------
+   CAMERA MORPH / DIVE TRANSITION
+--------------------------------- */
+
+/*
+  The camera moves towards the upper part of L.
+  The 39% 39% origin is the initial target point.
+*/
+
+/* .brand-intro--zooming .brand-intro__camera {
+  transform: scale(22);
+  transition:
+    transform 1.4s cubic-bezier(0.72, 0, 0.22, 1);
+} */
+
+/* The background moves with the camera */
+.brand-intro--zooming .brand-intro__atmosphere {
+  animation-play-state: paused;
+}
+
+/* The ghost wordmark disappears into the camera movement */
+.brand-intro--zooming .brand-intro__ghost {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+/* Final reveal of the actual homepage */
+.brand-intro--fading {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* --------------------------------
+   KEYFRAME ANIMATIONS
+--------------------------------- */
+
+@keyframes letter-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(45px);
+    filter: blur(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes intro-caption {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atmosphere-drift {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12) translate(-1%, 1%);
+  }
+}
+
+/* --------------------------------
+   RESPONSIVE
+--------------------------------- */
+
+@media (max-width: 640px) {
+  .brand-intro__content {
+    padding: 24px 22px;
+  }
+
+  .brand-intro__top span,
+  .brand-intro__bottom p,
+  .brand-intro__scroll span {
+    font-size: 7px;
+    letter-spacing: 0.16em;
+  }
+
+  .brand-intro__wordmark {
+    font-size: 23vw;
+  }
+
+  .brand-intro__eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.3em;
+  }
+
+  .brand-intro__subtitle {
+    margin-top: 22px;
+    font-size: 8px;
+    gap: 12px;
+  }
+
+  .brand-intro__subtitle span {
+    width: 22px;
+  }
+
+  .brand-intro__scroll {
+    display: none;
+  }
+
+  /* .brand-intro--zooming .brand-intro__camera {
+    transform: scale(22);
+  } */
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro *,
+  .brand-intro__atmosphere {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .brand-intro__wordmark span {
+    opacity: 1;
+    transform: none;
+  }
+}
