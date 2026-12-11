@@ -760,7 +760,7 @@ export function AlieStorefront() {
               className="hidden md:flex items-center gap-8 lg:gap-10 text-sm"
               aria-label="Main navigation"
             >
-              {["Home", "Shop", "About", "Journal", "Contact"].map((n) => (
+              {["Home", "Shop", "Contact"].map((n) => (
                 <button
                   key={n}
                   onClick={() => go(n)}
@@ -810,7 +810,7 @@ export function AlieStorefront() {
 
           {mobile && (
             <nav className="md:hidden px-6 pb-6 grid">
-              {["Home", "Shop", "About", "Journal", "Contact", "Account"].map(
+              {["Home", "Shop", "Contact", "Account"].map(
                 (n) => (
                   <button
                     key={n}
@@ -858,89 +858,155 @@ export function AlieStorefront() {
 
 
 
-          <section className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-16 py-16 md:py-24 overflow-hidden">
+          
+<section className="max-w-[1320px] mx-auto px-5 md:px-10 lg:px-14 py-20 md:py-28 overflow-hidden">
 
-            {/* Section Header */}
-            <div className="flex justify-between items-end gap-5 mb-10 md:mb-14">
-              <div>
-                <p className="text-xs tracking-[.2em] mb-3 text-[#A68768] uppercase">
-                  Our Collection
-                </p>
-                <h2 className="font-serif text-4xl md:text-5xl text-[#071739]">
-                  Featured Products
-                </h2>
-                <p className="text-sm text-[#4B6382] mt-2">
-                  Find the board that moves with you.
-                </p>
-              </div>
+  {/* Header */}
+  <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
 
-              <button
-                onClick={() => go("Shop")}
-                className="hidden md:flex items-center gap-4 text-sm border-b border-[#071739]/30 pb-2 hover:gap-6 transition-all duration-300"
+    <div>
+      <p className="text-[10px] tracking-[0.28em] uppercase text-[#A68768] mb-5">
+        The ALIE collection
+      </p>
+
+      <h2 className="font-serif text-4xl md:text-6xl text-[#0b2935] tracking-tight leading-none">
+        Find your flow<span className="text-[#A68768]">.</span>
+      </h2>
+    </div>
+
+    <div className="max-w-[360px] md:text-right">
+      <p className="text-sm leading-7 text-[#687a77] mb-4">
+        Every wave asks something different. Find the shape
+        that feels right, from quick turns to effortless glide.
+      </p>
+
+      <button
+        onClick={() => go("Shop")}
+        className="hidden md:inline-flex items-center gap-3 text-[10px] tracking-[0.18em] uppercase text-[#0b2935] border-b border-[#0b2935]/30 pb-2 hover:gap-5 transition-all duration-300"
+      >
+        Explore all boards <Icon name="arrow" />
+      </button>
+    </div>
+
+  </div>
+
+  {/* Three Board Showcase */}
+  {(() => {
+    const currentIndex = Math.max(
+      0,
+      products.findIndex(p => p.id === activeProductId)
+    );
+
+    const visibleProducts = [-1, 0, 1].map(offset =>
+      products[
+        (currentIndex + offset + products.length) % products.length
+      ]
+    );
+
+    return (
+      <div className="relative">
+
+        <div className="flex items-stretch justify-center gap-3 md:gap-5 lg:gap-7">
+
+          {visibleProducts.map((p, index) => {
+            const isActive = p.id === activeProductId;
+
+            return (
+              <div
+                key={p.id}
+                onClick={() => setActiveProductId(p.id)}
+                className={`
+                  relative min-w-[82%] sm:min-w-[48%] lg:min-w-0
+                  shrink-0 lg:shrink
+                  transition-all duration-700
+                  ease-[cubic-bezier(0.22,1,0.36,1)]
+                  cursor-pointer
+                  ${isActive
+                    ? "lg:flex-[1.35] lg:-translate-y-3"
+                    : "lg:flex-[0.85] lg:translate-y-3"
+                  }
+                `}
               >
-                Explore all boards <Icon name="arrow" />
-              </button>
-            </div>
 
-            {/* Interactive Product Cards */}
-            <div className="flex items-stretch gap-3 md:gap-4 lg:gap-3 overflow-x-auto lg:overflow-visible pb-5 lg:pb-0 snap-x snap-mandatory">
+                <div
+                  className={`
+                    h-full transition-all duration-500
+                    ${isActive
+                      ? "shadow-[0_25px_55px_rgba(11,41,53,0.12)]"
+                      : "shadow-[0_8px_25px_rgba(11,41,53,0.05)] lg:scale-[0.96]"
+                    }
+                  `}
+                >
+                  <ProductCard p={p} />
+                </div>
 
-              {products.slice(0, 5).map((p) => {
-                const isActive = activeProductId === p.id;
+                {/* Active underline */}
+                <div
+                  className={`
+                    absolute -bottom-5 left-1/2 -translate-x-1/2
+                    h-[2px] bg-[#A68768]
+                    transition-all duration-500
+                    ${isActive ? "w-12 opacity-100" : "w-0 opacity-0"}
+                  `}
+                />
 
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => setActiveProductId(p.id)}
-                    className={`
-            group relative min-w-[72%] sm:min-w-[45%] lg:min-w-0
-            shrink-0 lg:shrink
-            snap-center cursor-pointer
-            transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
-            ${isActive
-                        ? "lg:flex-[1.65] lg:-translate-y-3"
-                        : "lg:flex-[0.85] lg:translate-y-2"
-                      }
-          `}
-                  >
-                    <div
-                      className={`
-              h-full transition-all duration-500 ease-out
-              ${isActive
-                          ? "shadow-[0_20px_45px_rgba(7,23,57,0.13)]"
-                          : "shadow-sm lg:scale-[0.96]"
-                        }
-            `}
-                    >
-                      <ProductCard p={p} />
-                    </div>
+              </div>
+            );
+          })}
 
-                    {/* Active Indicator */}
-                    <div
-                      className={`
-              absolute -bottom-3 left-1/2 -translate-x-1/2
-              w-8 h-[2px] bg-[#A68768]
-              transition-all duration-500
-              ${isActive ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"}
-            `}
-                    />
-                  </div>
-                );
-              })}
+        </div>
 
-            </div>
+        {/* Navigation */}
+        <div className="flex items-center justify-center gap-7 mt-12 md:mt-14">
 
-            {/* Mobile CTA */}
-            <button
-              onClick={() => go("Shop")}
-              className={`${button} md:hidden mt-8 w-full`}
-            >
-              Explore all boards <Icon name="arrow" />
-            </button>
+          <button
+            aria-label="Previous board"
+            onClick={() =>
+              setActiveProductId(
+                products[(currentIndex - 1 + products.length) % products.length].id
+              )
+            }
+            className="w-10 h-10 rounded-full border border-[#0b2935]/20 text-[#0b2935] hover:bg-[#0b2935] hover:text-white transition-all duration-300"
+          >
+            ←
+          </button>
 
-          </section>
+          <span className="text-[11px] tracking-[0.2em] text-[#687a77]">
+            {String(currentIndex + 1).padStart(2, "0")}
+            <span className="mx-2 text-[#A68768]">/</span>
+            {String(products.length).padStart(2, "0")}
+          </span>
 
-          <section className="bg-[linear-gradient(to_bottom,#eef5fb,#f5f8fc,#e9f1f9)] px-5 py-20 md:py-24 overflow-hidden">
+          <button
+            aria-label="Next board"
+            onClick={() =>
+              setActiveProductId(
+                products[(currentIndex + 1) % products.length].id
+              )
+            }
+            className="w-10 h-10 rounded-full border border-[#0b2935]/20 text-[#0b2935] hover:bg-[#0b2935] hover:text-white transition-all duration-300"
+          >
+            →
+          </button>
+
+        </div>
+
+      </div>
+    );
+  })()}
+
+  {/* Mobile / secondary CTA */}
+  <button
+    onClick={() => go("Shop")}
+    className={`${button} md:hidden mt-8 w-full justify-center`}
+  >
+    Explore all boards <Icon name="arrow" />
+  </button>
+
+</section>
+
+
+          <section className="bg-[linear-gradient(to_bottom,#eaf3f8_0%,#d5e8f2_45%,#c5deeb_60%,#eaf3f8_100%)] px-5 py-20 md:py-24 overflow-hidden">
 
             <div className="max-w-[1400px] mx-auto">
 
@@ -980,33 +1046,87 @@ export function AlieStorefront() {
                 </div>
 
                 {/* Connectors — paths measured from the real marker + image positions */}
+
+                {/* Premium connector system */}
                 {anatomySize.w > 0 && (
                   <svg
-                    className="absolute inset-0 w-full h-full z-20 pointer-events-none"
+                    className="absolute inset-0 w-full h-full z-20 pointer-events-none overflow-visible"
                     width={anatomySize.w}
                     height={anatomySize.h}
                     viewBox={`0 0 ${anatomySize.w} ${anatomySize.h}`}
                     fill="none"
                   >
+                    <defs>
+                      {/* Subtle ocean-blue connector gradient */}
+                      <linearGradient
+                        id="anatomyConnectorGradient"
+                        x1="0%"
+                        y1="0%"
+                        x2="100%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#9BBBD3" />
+                        <stop offset="100%" stopColor="#6E9FC5" />
+                      </linearGradient>
+
+                      {/* Very restrained active-line glow */}
+                      <filter
+                        id="anatomyLineGlow"
+                        x="-30%"
+                        y="-30%"
+                        width="160%"
+                        height="160%"
+                      >
+                        <feGaussianBlur stdDeviation="2" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+
                     {features.map((feature) => {
                       const d = anatomyLines[feature.id];
                       if (!d) return null;
+
                       const isActive = active === feature.id;
+                      const isInactive = active !== null && !isActive;
 
                       return (
-                        <path
-                          key={feature.id}
-                          d={d}
-                          stroke={isActive ? "#5b93c7" : "#a8bfd4"}
-                          strokeWidth={isActive ? 1.6 : 1}
-                          strokeLinecap="round"
-                          className="transition-all duration-300"
-                          style={{ opacity: active !== null && !isActive ? 0.5 : 1 }}
-                        />
+                        <g key={feature.id}>
+                          {/* White separation layer */}
+                          <path
+                            d={d}
+                            stroke="#FFFFFF"
+                            strokeWidth={3}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={isInactive ? 0.35 : 0.8}
+                            vectorEffect="non-scaling-stroke"
+                          />
+
+                          {/* Main connector */}
+                          <path
+                            d={d}
+                            stroke={
+                              isActive
+                                ? "#528BB8"
+                                : "url(#anatomyConnectorGradient)"
+                            }
+                            strokeWidth={isActive ? 1.5 : 0.85}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={isInactive ? 0.2 : isActive ? 1 : 0.65}
+                            filter={isActive ? "url(#anatomyLineGlow)" : undefined}
+                            vectorEffect="non-scaling-stroke"
+                            className="transition-all duration-500 ease-out"
+                          />
+                        </g>
                       );
                     })}
                   </svg>
                 )}
+
 
                 {/* Hotspot layer — same box as the board, so markers sit on the real components */}
                 <div className="absolute left-1/2 top-1/2 z-30 w-[50%] max-w-[640px] aspect-[1919/820] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
@@ -1200,7 +1320,7 @@ export function AlieStorefront() {
 
           </section>
 
-          <section className="grid md:grid-cols-2 bg-[#e8e9e1]">
+          {/* <section className="grid md:grid-cols-2 bg-[#e8e9e1]">
             <Photo className="h-96 md:h-[570px] w-full object-cover object-[78%_center]" />
             <div className="p-8 md:p-14 lg:p-20 flex flex-col justify-center items-start">
               <p className="text-xs tracking-[.2em] mb-5">
@@ -1222,37 +1342,128 @@ export function AlieStorefront() {
                 Explore our story <Icon name="arrow" />
               </button>
             </div>
+          </section> */}
+
+
+          {/* FIND YOUR FLOW — Minimal Product Editorial */}
+          <section className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-16 py-24 md:py-32">
+
+            {/* Section Heading */}
+            <div className="flex flex-col items-center text-center mb-12 md:mb-16">
+
+              <p className="text-[10px] tracking-[0.28em] uppercase text-[#8a927f] mb-5">
+                Explore the collection
+              </p>
+
+              <h2 className="font-serif text-4xl md:text-6xl text-[#0b2935] tracking-tight leading-[1.05] mb-6">
+                Find your flow<span className="text-[#a58b6c]">.</span>
+              </h2>
+
+              <p className="max-w-[460px] text-sm md:text-base leading-7 text-[#687a77]">
+                Every wave asks something different. Find the shape
+                that feels right, from quick turns to effortless glide.
+              </p>
+
+            </div>
+
+            {/* Thin Editorial Divider */}
+            <div className="w-full h-px bg-[#0b2935]/15 mb-8" />
+
+            {/* Product Category Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
+
+              {categories.slice(1).map((c, i) => {
+                const product = products[[3, 0, 1, 2][i]];
+
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setCategory(c);
+                      go("Shop");
+                    }}
+                    aria-label={`Explore ${c} surfboards`}
+                    className="group text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78969a] focus-visible:ring-offset-4"
+                  >
+
+                    {/* Product Image Stage */}
+                    <div className="relative h-[350px] sm:h-[390px] md:h-[420px] bg-[#f0f1ec] overflow-hidden flex items-center justify-center border border-[#0b2935]/[0.06]">
+
+                      {/* Small Collection Index */}
+                      <span className="absolute top-5 left-5 text-[10px] tracking-[0.18em] text-[#87918a]">
+                        0{i + 1}
+                      </span>
+
+                      {/* Board — static presentation, no hover rotation */}
+                      <div className="relative flex items-center justify-center rotate-[12deg] transition-none">
+                        <div className="[&>svg]:!transform-none [&>svg]:!transition-none">
+                          <Board product={product} />
+                        </div>
+                      </div>
+
+                      {/* Explore indicator */}
+                      <div className="absolute bottom-5 right-5 w-9 h-9 rounded-full border border-[#0b2935]/20 flex items-center justify-center text-[#0b2935] transition-colors duration-300 group-hover:bg-[#0b2935] group-hover:text-white group-hover:border-[#0b2935]">
+                        <Icon name="arrow" />
+                      </div>
+
+                    </div>
+
+                    {/* Product Information */}
+                    <div className="pt-5">
+
+                      <div className="flex items-center justify-between gap-3">
+
+                        <h3 className="font-serif text-[22px] md:text-[24px] text-[#0b2935]">
+                          {c}
+                        </h3>
+
+                        <span className="text-[10px] tracking-[0.12em] text-[#929990] uppercase">
+                          {product?.length}
+                        </span>
+
+                      </div>
+
+                      <div className="flex items-center justify-between mt-2">
+
+                        <p className="text-xs text-[#84908a]">
+                          {product?.name}
+                        </p>
+
+                        <span className="text-[10px] tracking-[0.13em] uppercase text-[#657a76] opacity-0 translate-x-[-5px] transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
+                          Discover
+                        </span>
+
+                      </div>
+
+                      {/* Underline */}
+                      <div className="relative h-px bg-[#0b2935]/10 mt-5 overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 w-0 bg-[#a58b6c] transition-all duration-500 group-hover:w-full" />
+                      </div>
+
+                    </div>
+
+                  </button>
+                );
+              })}
+
+            </div>
+
+            {/* Closing Note */}
+            <div className="flex items-center justify-between mt-12 pt-6 border-t border-[#0b2935]/10">
+
+              <p className="text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-[#8a938c]">
+                Shaped for the way you ride.
+              </p>
+
+              <p className="font-serif italic text-sm text-[#8a938c]">
+                ALIE Surfboards
+              </p>
+
+            </div>
+
           </section>
 
-          <section className="px-5 md:px-10 lg:px-16 max-w-[1440px] mx-auto py-20">
-            <p className="text-xs tracking-[.2em] text-center mb-3">
-              DIFFERENT BOARDS. SAME OBSESSION.
-            </p>
-            <h2 className="font-serif text-4xl md:text-5xl text-center mb-10">
-              Find your flow.
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {categories.slice(1).map((c, i) => (
-                <button
-                  key={c}
-                  onClick={() => {
-                    setCategory(c);
-                    go("Shop");
-                  }}
-                  className="group relative h-72 bg-[#dce5df] overflow-hidden"
-                >
-                  <div className="absolute inset-0 flex items-center justify-center rotate-25 scale-110">
-                    <Board product={products[[3, 0, 1, 2][i]]} />
-                  </div>
-                  <div className="absolute inset-0 bg-linear-to-t from-[#0b2935]/90 to-transparent" />
-                  <span className="absolute bottom-5 left-5 right-5 text-white flex justify-between items-center text-lg font-serif">
-                    {c}
-                    <Icon name="arrow" />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
 
           {/* <section className="bg-[#102b32] text-[#e8e3d8] px-7 py-24 md:py-32">
 
@@ -1881,7 +2092,7 @@ export function AlieStorefront() {
         </main>
       )}
 
-      {(page === "About" || page === "Journal") && (
+      {/* {(page === "About" || page === "Journal") && (
         <main>
           <section className="relative h-[490px] text-white flex items-center justify-center text-center px-6">
             <Photo className="absolute inset-0 w-full h-full object-cover" />
@@ -1940,7 +2151,7 @@ export function AlieStorefront() {
             </button>
           </section>
         </main>
-      )}
+      )} */}
 
       {page === "Contact" && (
         <main className="max-w-6xl mx-auto px-6 py-16">
