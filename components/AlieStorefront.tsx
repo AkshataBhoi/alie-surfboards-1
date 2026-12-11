@@ -4,6 +4,114 @@ import React, { useEffect, useRef, useState } from "react";
 import { EditorialHero } from "./EditorialHero";
 import { FaInstagram, FaPinterestP } from "react-icons/fa";
 import { MdOutlineMail } from "react-icons/md";
+import { Highlighter } from "@/components/ui/highlighter"
+import { FiTool, FiActivity, FiArrowUpRight } from "react-icons/fi";
+import { LuLeaf } from "react-icons/lu";
+
+const values = [
+  {
+    number: "01",
+    label: "OUR MATERIALS",
+    title: "Considered materials",
+    description:
+      "Responsibly sourced blanks. Bio-based resins. A lighter footprint, without compromising the ride.",
+    Icon: LuLeaf,
+  },
+  {
+    number: "02",
+    label: "OUR CRAFT",
+    title: "Human hands. Real craft.",
+    description:
+      "Every curve and contour refined by experienced shapers who understand the ocean as well as you do.",
+    Icon: FiTool,
+  },
+  {
+    number: "03",
+    label: "OUR PHILOSOPHY",
+    title: "Performance with soul",
+    description:
+      "Timeless shapes, modern thinking. Boards that feel as good on your hundredth wave as your first.",
+    Icon: FiActivity,
+  },
+];
+
+// The single source of truth for the anatomy section. Coordinates use the real
+// ALIE board image: the board sits with its nose at the LOWER-LEFT and its tail
+// (traction pad + fins) at the UPPER-RIGHT, matching /surfboard.png.
+// x / y  → hotspot position as a percentage of the board image box.
+// calloutY → label position as a percentage of the stage height.
+// crop → a real close-up crop of the same board image (background-size / -position).
+const BOARD_SRC = "/surfboard.png";
+
+type Feature = {
+  id: string;
+  title: string;
+  description: string;
+  detail: string;
+  x: number;
+  y: number;
+  calloutY: number;
+  side: "left" | "right";
+  crop: { size: string; pos: string };
+};
+
+const features: Feature[] = [
+  {
+    id: "nose",
+    title: "Precision Nose",
+    description: "Sleek and responsive for effortless rides.",
+    detail: "The pointed front tip — a refined profile for smooth water entry.",
+    x: 8,
+    y: 85,
+    calloutY: 62,
+    side: "left",
+    crop: { size: "320% 320%", pos: "0% 100%" },
+  },
+  {
+    id: "design",
+    title: "Iconic Design",
+    description: "A timeless look that rides with you.",
+    detail: "The ALIE wordmark and finish along the central deck.",
+    x: 42,
+    y: 56,
+    calloutY: 14,
+    side: "right",
+    crop: { size: "320% 320%", pos: "38% 59%" },
+  },
+  {
+    id: "rails",
+    title: "Smooth Rails",
+    description: "Fluid curves for superior manoeuvrability.",
+    detail: "The smooth curved outer edge that shapes every turn.",
+    x: 60,
+    y: 64,
+    calloutY: 80,
+    side: "right",
+    crop: { size: "320% 320%", pos: "64% 70%" },
+  },
+  {
+    id: "grip",
+    title: "Grip Tail",
+    description: "Maximum control in every turn.",
+    detail: "The black textured traction pad near the rear of the board.",
+    x: 80,
+    y: 30,
+    calloutY: 10,
+    side: "left",
+    crop: { size: "320% 320%", pos: "94% 21%" },
+  },
+  {
+    id: "fins",
+    title: "Performance Fins",
+    description: "Built for speed, stability and flow.",
+    detail: "Fins set underneath the rear section for drive and control.",
+    x: 87,
+    y: 46,
+    calloutY: 46,
+    side: "right",
+    crop: { size: "320% 320%", pos: "100% 44%" },
+  },
+];
 
 type Product = {
   id: number;
@@ -288,6 +396,78 @@ export function AlieStorefront() {
 
   useEffect(() => {
     setYear(new Date().getFullYear());
+  }, []);
+
+  const [active, setActive] = useState<string | null>(null);
+
+  // Surfboard anatomy — connector + marker geometry, measured from the DOM so the
+  // SVG curves stay anchored to the board and callouts at every screen size.
+  const anatomyRef = useRef<HTMLDivElement | null>(null);
+  const hotspotRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const circleRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [anatomySize, setAnatomySize] = useState({ w: 0, h: 0 });
+  const [anatomyLines, setAnatomyLines] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const stage = anatomyRef.current;
+    if (!stage) return;
+
+    const measure = () => {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const next: Record<string, string> = {};
+      features.forEach((feature) => {
+        const hotspot = hotspotRefs.current[feature.id];
+        const circle = circleRefs.current[feature.id];
+        if (!hotspot || !circle) return;
+
+        const hr = hotspot.getBoundingClientRect();
+        const cr = circle.getBoundingClientRect();
+
+        const sx = hr.left - rect.left + hr.width / 2;
+        const sy = hr.top - rect.top + hr.height / 2;
+        const ex = cr.left - rect.left + cr.width / 2;
+        const ey = cr.top - rect.top + cr.height / 2;
+
+        // End the stroke on the circle's edge so it reads as connected to the image.
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const len = Math.hypot(dx, dy) || 1;
+        const radius = cr.width / 2;
+        const tx = ex - (dx / len) * radius;
+        const ty = ey - (dy / len) * radius;
+
+        // Smooth single-bend curve: leaves the circle horizontally, then flows into
+        // the hotspot along one gentle arc (no tight mid-swing S, no self-crossing).
+        const vx = tx - sx;
+        const vy = ty - sy;
+        const horiz = vx >= 0 ? -1 : 1; // lead-out direction from the circle
+        const lead = Math.min(Math.abs(vx) * 0.45, len * 0.45);
+        const c1x = tx - vx * 0.65;
+        const c1y = ty - vy * 0.65;
+        const c2x = tx + horiz * lead;
+        const c2y = ty;
+        next[feature.id] =
+          `M ${sx.toFixed(1)} ${sy.toFixed(1)} ` +
+          `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+      });
+
+      setAnatomySize({ w: rect.width, h: rect.height });
+      setAnatomyLines(next);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    window.addEventListener("resize", measure);
+    const timer = window.setTimeout(measure, 400);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const total = cart.reduce(
@@ -760,7 +940,265 @@ export function AlieStorefront() {
 
           </section>
 
+          <section className="bg-[linear-gradient(to_bottom,#eef5fb,#f5f8fc,#e9f1f9)] px-5 py-20 md:py-24 overflow-hidden">
 
+            <div className="max-w-[1400px] mx-auto">
+
+              {/* Heading */}
+              <div className="text-center">
+                <p className="text-[10px] tracking-[0.32em] text-[#5b7891] mb-4">
+                  SURFBOARD ANATOMY
+                </p>
+
+                <h2 className="text-4xl md:text-5xl font-light text-[#10243d]">
+                  Built for the <span className="italic text-[#5b93c7]">Waves</span>
+                </h2>
+
+                <div className="w-16 h-px bg-[#9bbcd8] mx-auto mt-7" />
+              </div>
+
+              {/* ---------- Desktop / tablet stage ---------- */}
+              <div
+                ref={anatomyRef}
+                onMouseLeave={() => setActive(null)}
+                className="relative mt-8 h-[560px] lg:h-[620px] hidden md:block"
+              >
+
+                {/* Water atmosphere */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-[74%] h-[62%] rounded-full bg-[#a9d5ef]/25 blur-[100px]" />
+                </div>
+
+                {/* Surfboard — nose lower-left, tail upper-right (matches the asset) */}
+                <div className="absolute left-1/2 top-1/2 z-0 w-[50%] max-w-[640px] aspect-[1919/820] -translate-x-1/2 -translate-y-1/2">
+                  <img
+                    src={BOARD_SRC}
+                    alt="ALIE surfboard"
+                    className="w-full h-full object-contain drop-shadow-[0_28px_22px_rgba(15,49,76,0.20)]"
+                    draggable="false"
+                  />
+                </div>
+
+                {/* Connectors — paths measured from the real marker + image positions */}
+                {anatomySize.w > 0 && (
+                  <svg
+                    className="absolute inset-0 w-full h-full z-20 pointer-events-none"
+                    width={anatomySize.w}
+                    height={anatomySize.h}
+                    viewBox={`0 0 ${anatomySize.w} ${anatomySize.h}`}
+                    fill="none"
+                  >
+                    {features.map((feature) => {
+                      const d = anatomyLines[feature.id];
+                      if (!d) return null;
+                      const isActive = active === feature.id;
+
+                      return (
+                        <path
+                          key={feature.id}
+                          d={d}
+                          stroke={isActive ? "#5b93c7" : "#a8bfd4"}
+                          strokeWidth={isActive ? 1.6 : 1}
+                          strokeLinecap="round"
+                          className="transition-all duration-300"
+                          style={{ opacity: active !== null && !isActive ? 0.5 : 1 }}
+                        />
+                      );
+                    })}
+                  </svg>
+                )}
+
+                {/* Hotspot layer — same box as the board, so markers sit on the real components */}
+                <div className="absolute left-1/2 top-1/2 z-30 w-[50%] max-w-[640px] aspect-[1919/820] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                  {features.map((feature) => {
+                    const isActive = active === feature.id;
+
+                    return (
+                      <button
+                        key={feature.id}
+                        type="button"
+                        ref={(el) => {
+                          hotspotRefs.current[feature.id] = el;
+                        }}
+                        aria-label={`Show ${feature.title} detail`}
+                        aria-pressed={isActive}
+                        onMouseEnter={() => setActive(feature.id)}
+                        onFocus={() => setActive(feature.id)}
+                        onBlur={() => setActive(null)}
+                        onClick={() => setActive(feature.id)}
+                        style={{ left: `${feature.x}%`, top: `${feature.y}%` }}
+                        className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2
+                w-5 h-5 rounded-full border flex items-center justify-center
+                transition-all duration-300
+                ${isActive
+                            ? "scale-150 bg-[#dcecfb] border-[#5b93c7] shadow-[0_0_0_6px_rgba(91,147,199,0.16)]"
+                            : "bg-white border-[#a7bfd6] hover:scale-125"
+                          }`}
+                      >
+                        <span className="text-[10px] leading-none text-[#5b93c7]">+</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Feature callouts */}
+                {features.map((feature) => {
+                  const isActive = active === feature.id;
+                  const left = feature.side === "left";
+
+                  return (
+                    <button
+                      key={feature.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onMouseEnter={() => setActive(feature.id)}
+                      onFocus={() => setActive(feature.id)}
+                      onBlur={() => setActive(null)}
+                      onClick={() => setActive(feature.id)}
+                      style={{ top: `${feature.calloutY}%` }}
+                      className={`absolute z-40 w-[190px] lg:w-[225px] xl:w-[250px]
+                  flex items-start gap-3 lg:gap-4 transition-all duration-300
+                  ${left ? "left-0 flex-row-reverse text-right" : "right-0 flex-row text-left"}`}
+                    >
+                      <div
+                        ref={(el) => {
+                          circleRefs.current[feature.id] = el;
+                        }}
+                        role="img"
+                        aria-label={`${feature.title} close-up`}
+                        style={{
+                          backgroundColor: "#dbe9f7",
+                          backgroundImage: `url('${BOARD_SRC}')`,
+                          backgroundSize: feature.crop.size,
+                          backgroundPosition: feature.crop.pos,
+                          backgroundRepeat: "no-repeat",
+                        }}
+                        className={`shrink-0 w-[60px] h-[60px] lg:w-[72px] lg:h-[72px] rounded-full overflow-hidden border
+                    transition-all duration-300
+                    ${isActive
+                            ? "border-[#5b93c7] scale-105 ring-4 ring-[#5b93c7]/15 shadow-[0_12px_30px_rgba(38,86,133,0.26)]"
+                            : "border-white/70 shadow-[0_8px_20px_rgba(15,49,76,0.14)]"
+                          }`}
+                      />
+
+                      <div className={`flex-1 min-w-0 transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-90"}`}>
+                        <span className={`block text-[9px] tracking-[0.22em] mb-1.5 transition-colors duration-300 ${isActive ? "text-[#5b93c7]" : "text-[#8b9dae]"
+                          }`}>
+                          {feature.id.toUpperCase()}
+                        </span>
+
+                        <span className={`block font-serif text-base lg:text-xl leading-tight mb-1.5 transition-colors duration-300 ${isActive ? "text-[#10243d]" : "text-[#5c6e82]"
+                          }`}>
+                          {feature.title}
+                        </span>
+
+                        <span className="block text-[10px] lg:text-[11px] leading-5 text-[#6b7d91]">
+                          {feature.description}
+                        </span>
+
+                        <span className={`block h-px mt-3 transition-all duration-300 ${left ? "ml-auto" : ""
+                          } ${isActive ? "w-12 bg-[#5b93c7]" : "w-6 bg-[#bcccd9]"}`} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* ---------- Mobile layout ---------- */}
+              <div className="md:hidden mt-10">
+
+                <div className="relative mx-auto w-[68%] max-w-[300px] board-float-mobile">
+                  <img
+                    src={BOARD_SRC}
+                    alt="ALIE surfboard"
+                    className="w-full h-auto object-contain drop-shadow-[0_22px_18px_rgba(15,49,76,0.20)]"
+                    draggable="false"
+                  />
+                </div>
+
+                <div className="mt-10 space-y-5">
+                  {features.map((feature) => {
+                    const isActive = active === feature.id;
+
+                    return (
+                      <button
+                        key={feature.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActive(isActive ? null : feature.id)}
+                        className={`w-full flex items-center gap-4 rounded-2xl border px-4 py-3 text-left
+                    transition-all duration-300
+                    ${isActive
+                            ? "border-[#bcd8ef] bg-white/80 shadow-[0_10px_24px_rgba(38,86,133,0.12)]"
+                            : "border-transparent bg-white/40"
+                          }`}
+                      >
+                        <div
+                          role="img"
+                          aria-label={`${feature.title} close-up`}
+                          style={{
+                            backgroundColor: "#dbe9f7",
+                            backgroundImage: `url('${BOARD_SRC}')`,
+                            backgroundSize: feature.crop.size,
+                            backgroundPosition: feature.crop.pos,
+                            backgroundRepeat: "no-repeat",
+                          }}
+                          className={`shrink-0 w-14 h-14 rounded-full overflow-hidden border transition-all duration-300 ${isActive ? "border-[#5b93c7]" : "border-white/70"
+                            }`}
+                        />
+
+                        <div className="min-w-0">
+                          <span className="block text-[9px] tracking-[0.22em] mb-1 text-[#7d8fa2]">
+                            {feature.id.toUpperCase()}
+                          </span>
+
+                          <span className={`block font-serif text-lg leading-tight mb-1 transition-colors duration-300 ${isActive ? "text-[#10243d]" : "text-[#50647a]"
+                            }`}>
+                            {feature.title}
+                          </span>
+
+                          <span className="block text-[11px] leading-5 text-[#6b7d91]">
+                            {feature.description}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Active feature detail */}
+              <div className="text-center mt-8 min-h-[60px]">
+                <p className="text-[9px] tracking-[0.25em] text-[#7d92a7] mb-2">
+                  EXPLORE THE DETAILS
+                </p>
+
+                <p className="text-sm text-[#304b66] transition-opacity duration-300">
+                  {features.find((item) => item.id === active)?.detail ??
+                    "Hover or tap a marker to reveal each detail."}
+                </p>
+              </div>
+
+            </div>
+
+            <style>{`
+        @keyframes boardFloatMobile {
+          0%, 100% { transform: translateY(0) rotate(-2deg); }
+          50% { transform: translateY(-8px) rotate(-1deg); }
+        }
+
+        .board-float-mobile {
+          animation: boardFloatMobile 6s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .board-float-mobile {
+            animation: none;
+          }
+        }
+      `}</style>
+
+          </section>
 
           <section className="grid md:grid-cols-2 bg-[#e8e9e1]">
             <Photo className="h-96 md:h-[570px] w-full object-cover object-[78%_center]" />
@@ -816,40 +1254,76 @@ export function AlieStorefront() {
             </div>
           </section>
 
-          <section className="bg-[#0b2935] text-white text-center px-6 py-20">
-            <Icon name="wave" className="mx-auto !w-10 !h-10 mb-6" />
-            <p className="text-xs tracking-[.2em] mb-4">
-              HONEST MATERIALS. EXTRAORDINARY FEEL.
-            </p>
-            <h2 className="font-serif text-4xl md:text-6xl">
-              Good things take shape.
-            </h2>
-            <div className="grid md:grid-cols-3 gap-10 max-w-5xl mx-auto mt-12">
-              {[
-                [
-                  "01",
-                  "Considered materials",
-                  "Responsibly sourced blanks. Bio-based resins. A lighter footprint, without compromising the ride.",
-                ],
-                [
-                  "02",
-                  "Human hands. Real craft.",
-                  "Every curve and contour refined by experienced shapers who know the ocean as well as you do.",
-                ],
-                [
-                  "03",
-                  "Performance with soul",
-                  "Timeless shapes, modern thinking. Boards that feel as good on your hundredth wave as your first.",
-                ],
-              ].map(([n, h, t]) => (
-                <div key={n}>
-                  <p className="text-xs text-[#c2d6d8]">{n} /</p>
-                  <h3 className="font-serif text-2xl my-4">{h}</h3>
-                  <p className="text-sm leading-7 text-[#d0dfe0]">{t}</p>
-                </div>
-              ))}
+          {/* <section className="bg-[#102b32] text-[#e8e3d8] px-7 py-24 md:py-32">
+
+            <div className="max-w-7xl mx-auto">
+
+              {/* Heading }
+              <div className="text-center mb-20 md:mb-24">
+
+                <p className="text-[10px] tracking-[0.35em] text-[#a7aaa0] mb-8">
+                  THE ALIE PHILOSOPHY
+                </p>
+
+                <h2 className="font-serif text-4xl md:text-6xl leading-[1.15]">
+                  Good things take shape<span className="text-[#a7aaa0]">.</span>
+                </h2>
+
+                <p className="text-sm text-[#b5b8b0] mt-6 leading-7 max-w-md mx-auto">
+                  An appreciation for the details, the materials and the craft
+                  behind every board.
+                </p>
+
+              </div>
+
+              {/* Three columns }
+              <div className="grid md:grid-cols-3 border-t border-[#a8b2ac]/25">
+
+                {values.map(({ number, label, title, description, Icon }) => (
+                  <div
+                    key={number}
+                    className="group py-10 md:py-12 md:px-10 border-b md:border-b-0 md:border-r last:border-r-0 border-[#a8b2ac]/25 first:md:pl-0"
+                  >
+
+                    <div className="flex justify-between items-center mb-14">
+
+                      <span className="text-[11px] tracking-widest text-[#a7aaa0]">
+                        {number}
+                      </span>
+
+                      <span className="text-[9px] tracking-[0.24em] text-[#a7aaa0]">
+                        {label}
+                      </span>
+
+                    </div>
+
+                    <Icon className="w-[19px] h-[19px] text-[#c2c2b6] mb-8 stroke-[1.2]" />
+
+                    <h3 className="font-serif text-2xl md:text-[27px] mb-5">
+                      {title}
+                    </h3>
+
+                    <p className="text-[13px] leading-7 text-[#b5b8b0] max-w-xs">
+                      {description}
+                    </p>
+
+                    <div className="mt-10 w-8 h-px bg-[#a8b2ac]/50 transition-all duration-500 group-hover:w-16" />
+
+                  </div>
+                ))}
+
+              </div>
+
+              {/* Footer statement }
+              <div className="mt-16 flex justify-center">
+                <p className="text-[9px] tracking-[0.3em] text-[#a7aaa0]">
+                  LESS, BUT BETTER.
+                </p>
+              </div>
+
             </div>
-          </section>
+          </section> */}
+
 
           {/* <section className="relative h-[460px] flex items-center justify-center text-white text-center">
             <Photo className="absolute inset-0 w-full h-full object-cover object-bottom" />
@@ -1560,7 +2034,8 @@ export function AlieStorefront() {
 
       {page !== "Checkout" && (
 
-        <section className="relative min-h-[75vh] md:min-h-[78vh] overflow-hidden isolate flex items-center justify-center px-5 py-24 text-white">
+        // Inside your component:
+        <section className="relative min-h-[75vh] md:min-h-[78vh] overflow-hidden isolate flex items-center justify-center px-5 py-24 text-deep-navy bg-ivory">
 
           {/* Background */}
           <div
@@ -1570,36 +2045,45 @@ export function AlieStorefront() {
             }}
           />
 
-          {/* Cinematic overlay */}
-          <div className="absolute inset-0 -z-10 bg-[#A68868]/5 " />
+          {/* Sun-bleached Ivory & Sand Scrim */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ivory/85 via-ivory/75 to-sand/85" />
 
           <div className="w-full max-w-4xl mx-auto text-center">
 
-            <p className="text-[10px] tracking-[0.4em] text-[#071739] mb-9">
+            <p className="text-[10px] tracking-[0.4em] text-muted-sand font-medium mb-9 uppercase">
               ALIE SURFBOARDS · EST. FOR THE OPEN WATER
             </p>
 
-            <h2 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-[0.95] tracking-tight">
-              Stay Close {" "}
-            
-              <span className="italic font-normal text-[#104a55]">
-                To Ocean. 
+            <h2 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-[0.95] tracking-tight text-deep-navy">
+              Stay Close{" "}
+              <span className="italic font-normal text-teal">
+                <Highlighter
+                  action="underline"
+                  color="#104a55" // --color-warm-sand (use "#A68868" for higher contrast)
+                  strokeWidth={2.5}
+                  animationDuration={800}
+                  iterations={2}
+                  padding={6}
+                  isView={true}
+                >
+                  To Ocean.
+                </Highlighter>
               </span>
             </h2>
 
-            <p className="max-w-md mx-auto text-sm md:text-base leading-7 mt-8 mb-12 text-[#4B6382]">
+            <p className="max-w-md mx-auto text-sm md:text-base leading-7 mt-8 mb-12 text-slate-blue">
               Stories from the sea, new arrivals, and inspiration
               for wherever the waves take you.
             </p>
 
-            {/* Translucent form */}
+            {/* Light Frosted Ivory & Sand Form */}
             <form
               onSubmit={subscribe}
               className="max-w-[540px] mx-auto flex flex-col sm:flex-row
       items-center gap-2 p-2
-      bg-white/[0.10] backdrop-blur-2xl
-      border border-white/25
-      rounded-full shadow-[0_20px_80px_rgba(0,0,0,0.2)]"
+      bg-ivory/70 backdrop-blur-2xl
+      border border-muted-sand/30
+      rounded-full shadow-[0_20px_60px_rgba(7,23,57,0.08)]"
             >
               <input
                 name="email"
@@ -1608,30 +2092,29 @@ export function AlieStorefront() {
                 aria-label="Newsletter email address"
                 placeholder="Your email address"
                 className="w-full flex-1 min-w-0 h-14 px-6
-         text-[#071739] text-sm
-        placeholder:text-[#071739] outline-none rounded-full"
+        bg-transparent text-deep-navy text-sm
+        placeholder:text-slate-blue/70 outline-none rounded-full"
               />
 
               <button
                 type="submit"
                 className="w-full sm:w-auto h-14 px-9 rounded-full
-        bg-[#e0ece7] text-[#0b2935]
+        bg-ocean text-ivory
         text-xs tracking-wider uppercase font-semibold
-        hover:bg-[#CDD5DB] transition-all duration-300
-        flex items-center justify-center gap-3 border"
+        hover:bg-teal transition-all duration-300
+        flex items-center justify-center gap-3"
               >
                 Stay connected
                 <Icon name="arrow-right" />
               </button>
             </form>
 
-            <p className="text-[10px] tracking-widest uppercase text-[#071739] mt-7 ">
+            <p className="text-[10px] tracking-widest uppercase text-slate-blue mt-7">
               A little ocean in your inbox. Nothing more.
             </p>
 
           </div>
         </section>
-
       )}
 
       <footer className="bg-[#0b2935] text-white px-6 md:px-12 py-16 md:py-20">
